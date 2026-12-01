@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diskoon — Your Mac's Cleanup Buddy | Native macOS Storage &amp; Performance Utility</title>
+  <meta name="description" content="Diskoon — Your Mac's Cleanup Buddy. Reclaim gigabytes of caches, Xcode &amp; developer build data, aging downloads, duplicates, and AI models safely on macOS 14+." />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0E1015',
+            canvas: '#14171D',
+            card: '#1B1F27',
+            cardHover: '#232833',
+            brand: '#8B7CFF',
+            brandHover: '#9D90FF',
+            safe: '#35C98A',
+            cyanAccent: '#3B82F6',
+            amberAccent: '#F0A94B',
+            roseAccent: '#EC4899',
+            danger: '#E66B6B',
+          },
+          boxShadow: {
+            glow: '0 0 0 1px rgba(139, 124, 255, 0.28), 0 18px 50px -12px rgba(109, 92, 255, 0.5)',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./css/styles.css?v=1.0.1" />
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian dark:text-slate-100 selection:bg-brand/30 selection:text-white transition-colors duration-300">
+
+  <!-- Ambient Top Background Glow & Grid -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 h-[420px] sm:h-[540px] w-[92vw] max-w-[960px] rounded-full bg-brand/15 dark:bg-brand/20 blur-[130px]"></div>
+    <div class="absolute top-32 right-0 h-[260px] sm:h-[360px] w-[70vw] max-w-[420px] rounded-full bg-cyanAccent/10 blur-[120px]"></div>
+    <div class="absolute top-24 left-0 h-[240px] sm:h-[320px] w-[65vw] max-w-[360px] rounded-full bg-safe/10 blur-[120px]"></div>
+    <div class="hero-grid absolute inset-x-0 top-0 h-[680px]"></div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/75 dark:border-white/[0.07] bg-white/85 dark:bg-obsidian/85 glass-nav">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
+      <a href="#top" class="flex items-center gap-2 sm:gap-3 min-w-0 group focus:outline-none">
+        <img src="./assets/icon.png" alt="Diskoon App Icon" class="h-8 w-8 sm:h-9 sm:w-9 rounded-[10px] shrink-0 shadow-md ring-1 ring-black/10 dark:ring-white/15 transition-transform duration-200 group-hover:scale-105" />
+        <div class="flex items-center gap-2">
+          <span class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white">Diskoon</span>
+          <span class="inline-flex items-center rounded-full bg-brand/15 px-2 py-0.5 text-[11px] font-mono font-semibold text-brand ring-1 ring-brand/25">v1.0.0</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300" aria-label="Main navigation">
+        <a href="#preview" class="hover:text-slate-950 dark:hover:text-white transition-colors">App Preview</a>
+        <a href="#features" class="hover:text-slate-950 dark:hover:text-white transition-colors">All Modules</a>
+        <a href="#estimator" class="hover:text-slate-950 dark:hover:text-white transition-colors">Space Estimator</a>
+        <a href="#install" class="hover:text-slate-950 dark:hover:text-white transition-colors">Install Guide</a>
+        <a href="#faq" class="hover:text-slate-950 dark:hover:text-white transition-colors">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" type="button" aria-label="Toggle color theme" class="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-card text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-cardHover transition-colors">
+          <i data-lucide="sun" class="h-4 w-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="h-4 w-4 block dark:hidden"></i>
+        </button>
+
+        <button type="button" data-download-trigger class="brand-gradient inline-flex items-center gap-1.5 sm:gap-2 rounded-xl px-3 sm:px-4 h-9 sm:h-10 text-xs sm:text-sm font-semibold text-white shadow-sm shrink-0">
+          <i data-lucide="download" class="h-4 w-4"></i>
+          <span class="hidden sm:inline">Download</span>
+          <span class="sm:hidden">Get .dmg</span>
+        </button>
+
+        <button id="mobileMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-card text-slate-700 dark:text-slate-200">
+          <i data-lucide="menu" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-obsidian/95 px-4 py-3 space-y-1">
+      <a href="#preview" class="mobile-nav-link block rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5">App Preview</a>
+      <a href="#features" class="mobile-nav-link block rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5">All Modules</a>
+      <a href="#estimator" class="mobile-nav-link block rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5">Space Estimator</a>
+      <a href="#install" class="mobile-nav-link block rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5">Install Guide</a>
+      <a href="#faq" class="mobile-nav-link block rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5">FAQ</a>
+    </div>
+  </header>
+
+  <main id="top" class="overflow-x-clip">
+    <!-- Hero Section -->
+    <section class="relative pt-10 pb-10 sm:pt-20 sm:pb-16">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 text-center">
+        <!-- Release Pill -->
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-3.5 py-1.5 text-xs font-semibold text-brand mb-6">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-safe opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-safe"></span>
+          </span>
+          <span>Diskoon v1.0.0 for macOS 14+</span>
+          <span class="opacity-40">•</span>
+          <span class="text-slate-700 dark:text-slate-200">Apple Silicon &amp; Intel</span>
+        </div>
+
+        <!-- Floating App Icon -->
+        <div class="mx-auto mb-5 sm:mb-6 flex justify-center">
+          <div class="animate-float relative inline-flex p-1.5 rounded-[24px] sm:rounded-[26px] bg-gradient-to-b from-white/85 to-slate-200/50 dark:from-white/15 dark:to-white/5 shadow-xl ring-1 ring-black/5 dark:ring-white/10">
+            <img src="./assets/icon.png" alt="Diskoon macOS App Icon" class="h-18 w-18 sm:h-24 sm:w-24 rounded-[18px] sm:rounded-[20px] shadow-lg" />
+          </div>
+        </div>
+
+        <!-- Tagline -->
+        <h1 class="mx-auto max-w-4xl text-3xl sm:text-5xl lg:text-[62px] font-extrabold tracking-tight leading-[1.08] text-slate-950 dark:text-white">
+          Your Mac's Cleanup Buddy.<br />
+          <span class="text-gradient">Built Native. Built Safe.</span>
+        </h1>
+
+        <p class="mx-auto mt-4 sm:mt-5 max-w-2xl text-sm sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+          An all-in-one native macOS command center with 25 precision tools: Smart Scan, Developer Cleanup, Downloads Aging, Treemap Storage Mapper, APFS Snapshots, Screenshot &amp; Media Cleanup, Similar Photos, SHA-256 Duplicates, and live CPU/RAM/Network/SSD telemetry.
+        </p>
+
+        <!-- Primary & Secondary CTAs -->
+        <div class="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button type="button" data-download-trigger class="brand-gradient w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl px-6 sm:px-7 py-3.5 sm:py-4 text-sm sm:text-base font-semibold text-white shadow-glow">
+            <i data-lucide="download" class="h-5 w-5"></i>
+            <span>Download Diskoon (.dmg)</span>
+            <span class="rounded-md bg-white/20 px-2 py-0.5 text-xs font-mono">v1.0.0</span>
+          </button>
+
+          <a href="#preview" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 dark:border-white/12 bg-white dark:bg-card px-6 py-3.5 sm:py-4 text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-cardHover transition-colors">
+            <i data-lucide="play-circle" class="h-5 w-5 text-brand"></i>
+            <span>Try Interactive Preview</span>
+          </a>
+        </div>
+
+        <!-- Mac App Store Coming Soon Notice -->
+        <div class="mt-4 flex justify-center">
+          <div class="inline-flex items-center gap-2 rounded-2xl sm:rounded-full border border-brand/25 bg-brand/10 px-3.5 sm:px-4 py-2 sm:py-1.5 text-xs sm:text-sm font-medium text-left sm:text-center text-brand dark:text-indigo-300 max-w-full">
+            <i data-lucide="store" class="h-4 w-4 shrink-0"></i>
+            <span>Coming soon to the <strong>Mac App Store</strong> — download the direct DMG release today.</span>
+          </div>
+        </div>
+
+        <!-- Micro Trust Strip -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="shield-check" class="h-4 w-4 text-safe"></i> Trash-First &amp; Native Restore</span>
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="cpu" class="h-4 w-4 text-brand"></i> Apple Silicon &amp; Intel</span>
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="wifi-off" class="h-4 w-4 text-cyanAccent"></i> 100% On-Device Privacy</span>
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="store" class="h-4 w-4 text-amberAccent"></i> Mac App Store Coming Soon</span>
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="heart" class="h-4 w-4 text-roseAccent"></i> Built for macOS</span>
+        </div>
+
+        <!-- Metrics Strip -->
+        <div class="mx-auto mt-10 sm:mt-12 grid max-w-4xl grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          <div class="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white/85 dark:bg-card/70 p-4 sm:p-5 text-left">
+            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white font-mono">25</div>
+            <div class="mt-1 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">Native cleanup &amp; diagnostic modules</div>
+          </div>
+          <div class="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white/85 dark:bg-card/70 p-4 sm:p-5 text-left">
+            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-safe font-mono">100%</div>
+            <div class="mt-1 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">Trash-first safety with SIP protection</div>
+          </div>
+          <div class="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white/85 dark:bg-card/70 p-4 sm:p-5 text-left">
+            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-cyanAccent font-mono">Vision</div>
+            <div class="mt-1 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">On-device Apple Vision similar photos</div>
+          </div>
+          <div class="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white/85 dark:bg-card/70 p-4 sm:p-5 text-left">
+            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-brand font-mono">macOS 14+</div>
+            <div class="mt-1 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">Sonoma, Sequoia &amp; Apple Silicon ready</div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE 1:1 MACOS APP WINDOW PREVIEW -->
+        <div id="preview" class="mt-12 sm:mt-16 text-left scroll-mt-24">
+          <div class="text-center mb-5 sm:mb-6">
+            <span class="text-xs font-mono font-semibold uppercase tracking-widest text-brand">Interactive 1:1 App Preview</span>
+            <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white">Explore Diskoon’s live macOS interface</h2>
+            <p class="mt-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">Every item in the sidebar is interactive — tap <strong>Menu</strong> on mobile or click any section on desktop.</p>
+          </div>
+
+          <!-- Quick Jump Pills (horizontally scrollable on narrow phones) -->
+          <div id="previewQuickTabs" class="flex items-center sm:justify-center gap-2 mb-4 sm:mb-5 w-full overflow-x-auto no-scrollbar pb-1.5 sm:flex-wrap">
+            <button type="button" data-screen="dashboard" class="screen-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-brand text-white shadow-md shadow-brand/25 flex items-center gap-1.5">
+              <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
+            </button>
+            <button type="button" data-screen="performance" class="screen-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-white dark:bg-card text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-brand/40 flex items-center gap-1.5">
+              <i data-lucide="activity" class="w-3.5 h-3.5"></i> System &amp; Performance
+            </button>
+            <button type="button" data-screen="dev_cleanup" class="screen-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-white dark:bg-card text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-brand/40 flex items-center gap-1.5">
+              <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Developer Cleanup
+            </button>
+            <button type="button" data-screen="downloads_aging" class="screen-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-white dark:bg-card text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-brand/40 flex items-center gap-1.5">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i> Downloads Aging
+            </button>
+            <button type="button" data-screen="mapper" class="screen-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-white dark:bg-card text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-brand/40 flex items-center gap-1.5">
+              <i data-lucide="grid-2x2" class="w-3.5 h-3.5"></i> Storage Mapper
+            </button>
+            <button type="button" data-screen="menubar_popover" class="screen-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-white dark:bg-card text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-brand/40 flex items-center gap-1.5">
+              <i data-lucide="panel-top" class="w-3.5 h-3.5"></i> Menu Bar Popover
+            </button>
+          </div>
+
+          <!-- Crisp 1:1 macOS App Frame -->
+          <div class="rounded-2xl bg-[#14171D] text-slate-100 showcase-shadow overflow-hidden border border-white/10">
+            <!-- macOS Window Chrome -->
+            <div class="min-h-[44px] py-2 px-3 sm:px-4 bg-[#101318] border-b border-white/[0.07] flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <span class="hidden sm:inline-block w-3 h-3 rounded-full bg-[#FF5F57] shrink-0"></span>
+                <span class="hidden sm:inline-block w-3 h-3 rounded-full bg-[#FEBC2E] shrink-0"></span>
+                <span class="hidden sm:inline-block w-3 h-3 rounded-full bg-[#28C840] shrink-0"></span>
+                <button type="button" id="toggleMockSidebarBtn" class="md:hidden px-2.5 py-1 rounded-md bg-[#1B1F27] border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center gap-1 shrink-0">
+                  <i data-lucide="panel-left" class="w-3.5 h-3.5 text-brand"></i> Menu
+                </button>
+                <span id="windowTitleText" class="ml-1.5 sm:ml-2 text-xs font-semibold text-slate-200 truncate">Dashboard</span>
+                <span class="hidden lg:inline text-[11px] text-slate-500 truncate">My Mac • macOS 15+</span>
+              </div>
+              <div class="flex items-center gap-1.5 sm:gap-2 text-[11px] font-mono text-slate-400 shrink-0">
+                <span class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1B1F27] border border-white/[0.07]">
+                  <span class="w-1.5 h-1.5 rounded-full bg-safe"></span>
+                  <span id="liveToolbarTelemetry">CPU 18% • RAM 81% • 58.27 GB Free</span>
+                </span>
+                <button type="button" id="cmdKBtn" class="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-[#1B1F27] hover:bg-[#232833] border border-white/[0.07] text-slate-300">⌘K</button>
+                <button type="button" id="mockScanBtn" class="brand-gradient text-white text-[11px] font-sans font-semibold px-2.5 sm:px-3 py-1 rounded-lg flex items-center gap-1">
+                  <i data-lucide="zap" class="w-3 h-3"></i> <span class="hidden sm:inline">Scan Now</span><span class="sm:hidden">Scan</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Split Sidebar (Matches Exact Screenshot) + Dynamic Screen -->
+            <div class="grid grid-cols-1 md:grid-cols-[235px_1fr] md:min-h-[540px]">
+              <aside id="mockSidebar" class="hidden md:flex flex-col justify-between bg-[#11141A] border-b md:border-b-0 md:border-r border-white/[0.07] p-2.5 max-h-[340px] md:max-h-[600px] overflow-y-auto mac-scroll">
+                <div id="mockSidebarNav" class="space-y-3 text-[11.5px]"></div>
+                <div class="mt-3 pt-3 border-t border-white/[0.07] flex items-center justify-between px-2 text-[10px] text-slate-400">
+                  <span class="flex items-center gap-1.5 truncate"><span class="w-1.5 h-1.5 rounded-full bg-safe shrink-0"></span> My Mac</span>
+                  <span class="font-mono shrink-0">v1.0.0</span>
+                </div>
+              </aside>
+
+              <!-- Dynamic Screen Canvas -->
+              <div id="mockScreenContainer" class="min-w-0 w-full overflow-x-hidden p-3 sm:p-5 bg-[#14171D] md:max-h-[600px] md:overflow-y-auto mac-scroll"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Highlights -->
+    <section class="py-12 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="max-w-2xl mb-8 sm:mb-10">
+          <span class="text-xs font-mono font-semibold uppercase tracking-widest text-brand">Why Mac Users Switch</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">Built for developers, creators, and everyday Macs</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
+          <div class="bento-card md:col-span-7 rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-card/80 p-6 sm:p-7">
+            <div class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand/15 text-brand mb-4 sm:mb-5">
+              <i data-lucide="terminal" class="h-5 w-5"></i>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Developer &amp; AI Model Cleanup Suite</h3>
+            <p class="mt-2.5 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-400">
+              Clear gigabytes of Xcode DerivedData, Android Studio &amp; Gradle caches, VS Code / Cursor / AI IDE caches, SwiftPM, Python/Conda, Docker layers, and local Ollama or Hugging Face LLM weights safely.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <span class="rounded-lg bg-slate-100 dark:bg-white/[0.06] px-2.5 py-1 text-xs font-mono text-slate-700 dark:text-slate-300">Xcode &amp; Android</span>
+              <span class="rounded-lg bg-slate-100 dark:bg-white/[0.06] px-2.5 py-1 text-xs font-mono text-slate-700 dark:text-slate-300">VS Code &amp; Cursor</span>
+              <span class="rounded-lg bg-slate-100 dark:bg-white/[0.06] px-2.5 py-1 text-xs font-mono text-slate-700 dark:text-slate-300">Docker &amp; Gradle</span>
+              <span class="rounded-lg bg-slate-100 dark:bg-white/[0.06] px-2.5 py-1 text-xs font-mono text-slate-700 dark:text-slate-300">Local LLMs</span>
+            </div>
+          </div>
+
+          <div class="bento-card md:col-span-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-card/80 p-6 sm:p-7">
+            <div class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-safe/15 text-safe mb-4 sm:mb-5">
+              <i data-lucide="shield-check" class="h-5 w-5"></i>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Trash-First Safety &amp; Native Restore</h3>
+            <p class="mt-2.5 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-400">
+              Every cleanup respects macOS System Integrity Protection (SIP), locks original copies during deduplication, and sends files to Trash with a full Cleanup History log and native Finder restore.
+            </p>
+          </div>
+
+          <div class="bento-card md:col-span-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-card/80 p-6 sm:p-7">
+            <div class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-cyanAccent/15 text-cyanAccent mb-4 sm:mb-5">
+              <i data-lucide="scan-eye" class="h-5 w-5"></i>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">On-Device Apple Vision AI</h3>
+            <p class="mt-2.5 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-400">
+              Spot near-identical burst shots, blurry duplicates, screenshots, and exact SHA-256 file clones completely offline using Apple’s native Vision framework — your photos never leave your Mac.
+            </p>
+          </div>
+
+          <div class="bento-card md:col-span-7 rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-card/80 p-6 sm:p-7">
+            <div class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-amberAccent/15 text-amberAccent mb-4 sm:mb-5">
+              <i data-lucide="zap" class="h-5 w-5"></i>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Native SwiftUI Speed, Menu Bar &amp; ⌘K Palette</h3>
+            <p class="mt-2.5 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-400">
+              No Electron wrapper. No sluggish web views. Diskoon launches instantaneously, monitors live CPU, RAM, and <span class="font-mono text-xs">Mbps / MB/s</span> network speed from your Menu Bar, and lets keyboard power users jump anywhere with <span class="font-mono text-xs bg-slate-100 dark:bg-white/10 px-1.5 py-0.5 rounded">⌘K</span>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All 25 Feature Modules -->
+    <section id="features" class="py-12 sm:py-20 scroll-mt-16">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-widest text-brand">Complete Feature Suite</span>
+            <h2 class="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">All 25 native macOS modules</h2>
+            <p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">Filter by category, search, or tap any card to preview it live above.</p>
+          </div>
+
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"></i>
+            <input id="moduleSearch" type="text" placeholder="Search modules..." class="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-card pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" />
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex items-center gap-2 mb-7 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap" role="tablist" aria-label="Module categories">
+          <button type="button" data-cat="all" class="cat-btn shrink-0 rounded-xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold bg-brand text-white shadow-sm transition-colors">All (25)</button>
+          <button type="button" data-cat="overview" class="cat-btn shrink-0 rounded-xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold bg-white dark:bg-card text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-brand/40 transition-colors">Overview (4)</button>
+          <button type="button" data-cat="cleanup" class="cat-btn shrink-0 rounded-xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold bg-white dark:bg-card text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-brand/40 transition-colors">Cleanup Tools (12)</button>
+          <button type="button" data-cat="storage" class="cat-btn shrink-0 rounded-xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold bg-white dark:bg-card text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-brand/40 transition-colors">Storage (4)</button>
+          <button type="button" data-cat="workflow" class="cat-btn shrink-0 rounded-xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold bg-white dark:bg-card text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-brand/40 transition-colors">Management (5)</button>
+        </div>
+
+        <!-- Module Cards Grid -->
+        <div id="modulesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="modulesEmpty" class="hidden rounded-2xl border border-dashed border-slate-300 dark:border-white/15 p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+          No modules matched your search. Try another keyword or switch back to <button id="resetModuleSearch" type="button" class="font-semibold text-brand underline">All (25)</button>.
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Reclaimable Space Estimator -->
+    <section id="estimator" class="py-12 sm:py-20 scroll-mt-16">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6">
+        <div class="rounded-3xl border border-brand/25 bg-gradient-to-br from-white via-indigo-50/35 to-emerald-50/35 dark:from-card dark:via-[#171B26] dark:to-[#131922] p-5 sm:p-10 shadow-xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 items-center">
+            <div class="lg:col-span-7">
+              <span class="text-xs font-mono font-semibold uppercase tracking-widest text-safe">Interactive Space Estimator</span>
+              <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">How much space is hiding on your Mac?</h2>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Select the tools and folders you use regularly to estimate what Diskoon typically helps reclaim safely on a first run.</p>
+
+              <div id="estimatorChips" class="mt-5 sm:mt-6 flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="lg:col-span-5">
+              <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-obsidian/95 p-5 sm:p-6 text-center shadow-lg">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Estimated Reclaimable Space</div>
+                <div class="mt-2 flex items-baseline justify-center gap-1.5">
+                  <span id="estimatorTotal" class="text-4xl sm:text-5xl font-extrabold font-mono text-gradient">18.3</span>
+                  <span class="text-lg sm:text-xl font-bold text-slate-500 dark:text-slate-400">GB</span>
+                </div>
+                <div class="mt-4 h-2.5 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                  <div id="estimatorBar" class="h-full rounded-full bg-gradient-to-r from-brand via-cyanAccent to-safe transition-all duration-300" style="width: 45%"></div>
+                </div>
+                <p id="estimatorHint" class="mt-3 text-xs text-slate-500 dark:text-slate-400">Across 3 selected categories • 100% Trash-reversible</p>
+
+                <button type="button" data-download-trigger class="brand-gradient mt-5 sm:mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold text-white">
+                  <i data-lucide="download" class="h-4 w-4"></i>
+                  <span id="estimatorCtaText">Reclaim ~18.3 GB Now</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step Installation & First-Launch Guide -->
+    <section id="install" class="py-12 sm:py-20 scroll-mt-16">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-widest text-brand">Quick Setup &amp; First Launch</span>
+            <h2 class="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">How to Install &amp; Open Diskoon</h2>
+            <p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">Direct <span class="font-mono text-xs">.dmg</span> release for macOS 14 Sonoma, macOS 15 Sequoia, and newer.</p>
+          </div>
+          <span class="inline-flex items-center gap-2 self-start rounded-full border border-amberAccent/30 bg-amberAccent/10 px-3.5 py-1.5 text-xs font-semibold text-amber-700 dark:text-amberAccent">
+            <i data-lucide="store" class="h-3.5 w-3.5"></i>
+            Coming Soon to the Mac App Store
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <div class="rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-card p-6">
+            <div class="flex items-center justify-between mb-4">
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand/15 font-mono text-sm font-bold text-brand">01</span>
+              <i data-lucide="download" class="h-5 w-5 text-slate-400"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Download Diskoon-1.0.0.dmg</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              Grab the official release directly from GitHub. Works natively on both Apple Silicon (M1–M4) and Intel Macs running macOS 14+.
+            </p>
+          </div>
+
+          <div class="rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-card p-6">
+            <div class="flex items-center justify-between mb-4">
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-cyanAccent/15 font-mono text-sm font-bold text-cyanAccent">02</span>
+              <i data-lucide="folder-input" class="h-5 w-5 text-slate-400"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Drag to Applications</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              Double-click <span class="font-mono text-xs text-brand">Diskoon-1.0.0.dmg</span> and drag the Diskoon icon onto the <span class="font-semibold text-slate-800 dark:text-slate-200">Applications</span> folder.
+            </p>
+          </div>
+
+          <div class="rounded-3xl border border-amberAccent/35 bg-amberAccent/[0.07] dark:bg-card p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amberAccent/20 font-mono text-sm font-bold text-amberAccent">03</span>
+                <span class="rounded-full bg-amberAccent/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amberAccent">Required Once</span>
+              </div>
+              <i data-lucide="shield-check" class="h-5 w-5 text-amberAccent"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Allow in macOS Security</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down to <strong>Security</strong>, click <strong>Open Anyway</strong> next to Diskoon → authenticate and click <strong>Open</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section id="faq" class="py-12 sm:py-20 scroll-mt-16">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6">
+        <div class="text-center mb-8 sm:mb-10">
+          <span class="text-xs font-mono font-semibold uppercase tracking-widest text-brand">FAQ</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="space-y-3" id="faqList"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Conversion Banner -->
+    <section class="py-12 sm:py-20">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6">
+        <div class="relative overflow-hidden rounded-3xl border border-brand/35 bg-gradient-to-r from-[#6D5CFF] via-[#5B4DF0] to-[#3B82F6] p-7 sm:p-12 text-center text-white shadow-glow">
+          <div class="mx-auto mb-5 flex justify-center">
+            <img src="./assets/icon.png" alt="Diskoon Icon" class="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl shadow-xl ring-2 ring-white/25" />
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Your Mac's Cleanup Buddy.</h2>
+          <p class="mx-auto mt-3 max-w-xl text-sm sm:text-base text-indigo-100">
+            Download Diskoon v1.0.0 now — native SwiftUI speed, 25 cleanup &amp; storage tools, and Trash-first protection out of the box.
+          </p>
+          <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button type="button" data-download-trigger class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-7 py-3.5 text-sm sm:text-base font-bold text-[#5B4DF0] hover:bg-indigo-50 shadow-lg transition-transform hover:-translate-y-0.5">
+              <i data-lucide="download" class="h-5 w-5"></i>
+              <span>Download Diskoon-1.0.0.dmg</span>
+            </button>
+            <div class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 backdrop-blur-sm px-6 py-3.5 text-sm sm:text-base font-semibold text-white">
+              <i data-lucide="store" class="h-5 w-5 text-indigo-100"></i>
+              <span>Coming Soon to Mac App Store</span>
+            </div>
+          </div>
+          <p class="mt-4 text-xs text-indigo-100/90">macOS 14+ • Apple Silicon &amp; Intel • Direct DMG available now • Coming soon to the Mac App Store</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/80 dark:border-white/[0.08] py-8 sm:py-10">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+        <img src="./assets/icon.png" alt="Diskoon" class="h-6 w-6 rounded-md" />
+        <span class="font-semibold text-slate-800 dark:text-slate-200">Diskoon</span>
+        <span>•</span>
+        <span>Your Mac's Cleanup Buddy • Native macOS Utility</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-5">
+        <a href="#preview" class="hover:text-slate-900 dark:hover:text-white transition-colors">Preview</a>
+        <a href="#features" class="hover:text-slate-900 dark:hover:text-white transition-colors">Modules</a>
+        <a href="#install" class="hover:text-slate-900 dark:hover:text-white transition-colors">Install</a>
+        <a href="#faq" class="hover:text-slate-900 dark:hover:text-white transition-colors">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fixed Download Modal -->
+  <div id="downloadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
+    <div class="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-200 dark:border-white/12 bg-white dark:bg-[#14171D] p-5 sm:p-7 shadow-2xl">
+      <button id="closeModalBtn" type="button" aria-label="Close download dialog" class="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-slate-700 dark:hover:text-white transition-colors">
+        <i data-lucide="x" class="h-4 w-4"></i>
+      </button>
+
+      <div class="flex items-center gap-3.5">
+        <img src="./assets/icon.png" alt="Diskoon App Icon" class="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl shadow-md ring-1 ring-black/10 dark:ring-white/15 shrink-0" />
+        <div class="min-w-0">
+          <span id="modalStatusBadge" class="inline-flex items-center gap-1.5 rounded-full bg-brand/15 px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+            <span id="modalStatusDot" class="h-1.5 w-1.5 rounded-full bg-brand"></span>
+            <span id="modalStatusLabel">Ready to Download • v1.0.0</span>
+          </span>
+          <h3 id="downloadModalTitle" class="mt-1 text-base sm:text-lg font-bold text-slate-900 dark:text-white">Download Diskoon for Mac</h3>
+        </div>
+      </div>
+
+      <p id="downloadModalDesc" class="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+        Direct GitHub release for macOS 14 Sonoma, macOS 15 Sequoia &amp; newer (Apple Silicon &amp; Intel).
+      </p>
+
+      <div class="mt-5">
+        <a id="directDmgBtn" href="https://github.com/vishalMalvi/diskoon/releases/download/v1.0.0/Diskoon-1.0.0.dmg" download="Diskoon-1.0.0.dmg" class="brand-gradient w-full inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold text-white shadow-glow">
+          <i data-lucide="download" class="h-4 w-4"></i>
+          <span id="directDmgBtnText">Download Diskoon-1.0.0.dmg</span>
+        </a>
+      </div>
+
+      <div class="mt-5 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-card p-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+        <div class="font-semibold text-slate-800 dark:text-slate-100">After downloading:</div>
+        <div class="flex items-start gap-2.5">
+          <span class="font-mono font-bold text-brand">1.</span>
+          <span>Open <span class="font-mono">Diskoon-1.0.0.dmg</span> and drag Diskoon into <strong>Applications</strong>.</span>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="font-mono font-bold text-brand">2.</span>
+          <span>On first launch, go to <strong>System Settings → Privacy &amp; Security → Security</strong> and click <strong>Open Anyway</strong> next to Diskoon.</span>
+        </div>
+      </div>
+
+      <div class="mt-4 flex items-center gap-2.5 rounded-2xl border border-brand/20 bg-brand/5 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300">
+        <i data-lucide="store" class="h-4 w-4 text-brand shrink-0"></i>
+        <span><strong>Mac App Store:</strong> Diskoon will soon be available on the Mac App Store for one-click installs and automatic updates.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 translate-y-4 opacity-0 transition-all duration-300">
+    <div class="flex items-center gap-2.5 rounded-2xl border border-safe/30 bg-slate-900/95 dark:bg-card/95 px-4 py-3 text-xs sm:text-sm font-medium text-white shadow-2xl">
+      <i data-lucide="check-circle-2" class="h-4 w-4 text-safe shrink-0"></i>
+      <span id="toastText">Download started — check your Downloads folder.</span>
+    </div>
+  </div>
+
+  <script src="./js/config.js?v=1.0.1"></script>
+  <script src="./js/data.js?v=1.0.1"></script>
+  <script src="./js/preview.js?v=1.0.1"></script>
+  <script src="./js/app.js?v=1.0.1"></script>
+</body>
+</html>
